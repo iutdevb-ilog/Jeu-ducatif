@@ -75,6 +75,21 @@ class MiniGameSystem extends Program{
         return rep;
     }
 
+    void printRepertoire(Repertoire rep){
+        String parcourString = rep.nom;
+        String enfantsString = "|";
+        Repertoire parent = rep.parent;
+        while (parent != null){
+            parcourString = parent.nom + "/" + parcourString;
+            parent = parent.parent;
+        }
+        for (int idx=0; idx<length(rep.enfants); idx++){
+            enfantsString = enfantsString + " " + rep.enfants[idx].nom + " |";
+        }
+        println(parcourString);
+        println(enfantsString);
+    }
+
     Repertoire[] genererSousDossiers(String[] tabNoms, Repertoire parent){
         Repertoire[] sousDossiers = new Repertoire[2];
         for (int idx=0; idx<2; idx++){
@@ -93,15 +108,66 @@ class MiniGameSystem extends Program{
         Repertoire arbre = newRepertoire("root", new Repertoire[3], null, false);
         String[] nomsRep = new String[]{"Coeur", "GPU", "CPU", "RAM", "Disque dur", "clé USB"}; 
         for (int idx=0; idx<3; idx++){
-            String[] nomsSousDossiers = new String[2];
             Repertoire[] enfants = new Repertoire[2];
-            enfants = genererSousDossiers(nomsRep, arbre);
-            arbre.enfants[idx] = newRepertoire(("" + idx), enfants, arbre, false);
+            arbre.enfants[idx] = newRepertoire(("" + idx), null, arbre, false);
+            enfants = genererSousDossiers(nomsRep, arbre.enfants[idx]);
+            arbre.enfants[idx].enfants = enfants;
         }
         return arbre;
     }
 
+    String[] analyseCommande(String comm, Repertoire rep){
+        String cible = "";
+        String newComm = "";
+        int idx = 0;
+        while (idx<length(comm) && charAt(comm, idx) != ' '){
+            newComm = newComm + charAt(comm, idx);
+            idx = idx + 1;
+        }
+        idx = idx + 1;
+        while(idx<length(comm)){
+            cible = cible + charAt(comm, idx);
+            idx = idx + 1;
+        }
+        return new String[]{newComm, cible};
+    }
+
+    Repertoire cdCommande(String cibleDoss, Repertoire rep){
+        Repertoire newRep = rep;
+        if (equals(cibleDoss, "..")){
+            newRep = rep.parent;
+        }else{
+            int idx = 0;
+            boolean isFind = false;
+            while (idx<length(rep.enfants) && isFind == false){
+                if (equals(rep.enfants[idx].nom, cibleDoss)){
+                    newRep = rep.enfants[idx];
+                    isFind = true;
+                }
+                idx = idx + 1;
+            }
+        }
+        return newRep;
+    }
+
+    Repertoire executeCommande(String comm, Repertoire rep){
+        String[] resultat = analyseCommande(comm, rep);
+        String commande = resultat[0];
+        String cible = resultat[1];
+        Repertoire newRep = rep;
+        if (equals(commande, "cd")){
+            newRep = cdCommande(cible, rep);
+        }
+        return newRep;
+    }
+
     void algorithm(){
-        afficherFichier("robotAscii.txt", "");
+        Repertoire arbre = genererArbre();
+        Repertoire repertoireActuel = arbre;
+        while (repertoireActuel.isExit != true){
+            printRepertoire(repertoireActuel);
+            String commande = readString();
+            repertoireActuel = executeCommande(commande, repertoireActuel);
+        }
     }
 }
