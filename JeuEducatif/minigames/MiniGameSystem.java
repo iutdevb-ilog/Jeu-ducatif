@@ -75,17 +75,27 @@ class MiniGameSystem extends Program{
         return rep;
     }
 
-    void printRepertoire(Repertoire rep){
+    String parcourRep(Repertoire rep){
         String parcourString = rep.nom;
-        String enfantsString = "|";
         Repertoire parent = rep.parent;
         while (parent != null){
             parcourString = parent.nom + "/" + parcourString;
             parent = parent.parent;
         }
+        return parcourString + "$ ";
+    }
+
+    String enfantsString(Repertoire rep){
+        String enfantsString = "|";
         for (int idx=0; idx<length(rep.enfants); idx++){
             enfantsString = enfantsString + " " + rep.enfants[idx].nom + " |";
         }
+        return enfantsString;
+    }
+
+    void printRepertoire(Repertoire rep){
+        String parcourString = parcourRep(rep);
+        String enfantsString = enfantsString(rep);
         println(parcourString);
         println(enfantsString);
     }
@@ -150,6 +160,25 @@ class MiniGameSystem extends Program{
         return newRep;
     }
 
+    Repertoire getRepertoire(Repertoire rep, String nomRep){
+        Repertoire tarRep = rep;
+        for (int idx=0; idx<length(rep.enfants); idx++){
+            if (equals(rep.enfants[idx].nom, nomRep)){
+                tarRep = rep.enfants[idx];
+            }
+        }
+        return tarRep;
+    }
+
+    void lsCommande(Repertoire rep, String cible){
+        if (equals(cible, "")){
+            println(enfantsString(rep));
+        }else{
+            Repertoire target = getRepertoire(rep, cible);
+            println(enfantsString(target));
+        }
+    }
+
     Repertoire executeCommande(String comm, Repertoire rep){
         String[] resultat = analyseCommande(comm, rep);
         String commande = resultat[0];
@@ -157,6 +186,8 @@ class MiniGameSystem extends Program{
         Repertoire newRep = rep;
         if (equals(commande, "cd")){
             newRep = cdCommande(cible, rep);
+        }else if (equals(commande, "ls")){
+            lsCommande(rep, cible);
         }
         return newRep;
     }
@@ -165,7 +196,7 @@ class MiniGameSystem extends Program{
         Repertoire arbre = genererArbre();
         Repertoire repertoireActuel = arbre;
         while (repertoireActuel.isExit != true){
-            printRepertoire(repertoireActuel);
+            print(parcourRep(repertoireActuel));
             String commande = readString();
             repertoireActuel = executeCommande(commande, repertoireActuel);
         }
