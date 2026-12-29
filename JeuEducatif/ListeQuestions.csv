@@ -1,0 +1,7 @@
+Question,Solution,Rep2,Rep3
+Quelle commande permet de voir sa position actuelle :,pwd,tree,ls
+Quelle comande permet d'ouvrir un répertoire :,cd,cat,mv
+Quelle commande permet d'afficher du texte :,echo,montrer,show
+Quelle commande permet de supprimer un fichier :,rm,mv,sudo
+Quelle commande permet d'afficher le contenu d'un fichier :,cat,afficher,read
+Quelle commande permet de déplacer un fichier :,mv,rm,sudo
