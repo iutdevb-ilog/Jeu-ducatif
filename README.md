@@ -1,1 +1,1 @@
-# Jeu-ducatif
+# Jeu-éducatif
