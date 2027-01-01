@@ -115,5 +115,4 @@ class Quizz extends Program{
         }
         
     }
-
 }
